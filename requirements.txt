@@ -1,0 +1,22 @@
+# Paper 3 runtime (VLM zero-/few-shot anomaly detection).
+# On AutoDL (RTX 4090): install the torch/torchvision wheel matching the driver first,
+# then `pip install -r requirements.txt` (use -i https://pypi.tuna.tsinghua.edu.cn/simple
+# if the default mirror is unreachable).
+#
+# Verified on nm-autodl (2026-12-21), Python 3.12.3:
+#   torch 2.8.0+cu128, torchvision 0.23.0+cu128, open-clip-torch 4.3.0,
+#   timm 1.0.32, scipy 1.18.1, huggingface-hub 2.8.0, numpy 2.3.2, Pillow 11.3.0
+#   HF_ENDPOINT=https://hf-mirror.com needed to download CLIP weights (huggingface.co blocked).
+numpy
+Pillow
+PyYAML
+
+torch>=2.3
+torchvision
+open-clip-torch>=2.24
+timm>=0.9
+# DINOv2 is loaded through torch.hub (facebookresearch/dinov2) -- no extra package.
+
+# Optional
+scipy          # exact AUPRO needs connected components; scripts/stats.py has pure-Python fallback
+matplotlib     # scripts/figures.py

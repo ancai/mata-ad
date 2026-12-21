@@ -1,0 +1,16 @@
+# Paper 3 experiment matrix -- the only design file you normally edit.
+#
+# Runs are (dataset x method x shot x seed), where one run evaluates ALL categories
+# of the dataset and stores per-category scores/maps. Per-method shot/seed grids
+# live in configs/methods.yaml, so baselines are only run at the settings they
+# support (e.g. a training-free zero-shot baseline runs once with shot=0, seed=42).
+#
+# Current default: 2 datasets x (ours 5 shots x 3 seeds + patchcore 4 x 3
+# + winclip 1 x 1) = 2 x 28 = 56 runs (see configs/runs.yaml).
+# april_gan is not in the matrix: its official implementation is not public.
+
+datasets: [mvtec-ad, visa]
+
+# Manifest path fields point to configs/data/<dataset>.yaml, configs/train.yaml,
+# configs/eval.yaml; keep all three in sync with `python scripts/gen_matrix.py --check`.
+expected_runs: 56

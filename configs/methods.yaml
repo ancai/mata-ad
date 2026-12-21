@@ -1,0 +1,34 @@
+# Method registry for Paper 3 (the only file to edit to add/remove a method).
+#
+# Each entry defines the shot/seed grid the method is evaluated on.
+# - `family`: ours | vlm_baseline | embedding_baseline
+# - `repo`:   official implementation to wrap in src/methods/baselines.py
+#             (link verified at implementation time; do not copy code blindly)
+
+methods:
+  ours:
+    family: ours
+    supports_zero_shot: true
+    shots: [0, 1, 2, 4, 8]
+    seeds: [42, 0, 1]
+    notes: "MATA: multi-scale text-aligned adaptation (this work); see docs/plan.md"
+
+  winclip:
+    family: vlm_baseline
+    supports_zero_shot: true
+    shots: [0]
+    seeds: [42]
+    repo: "https://github.com/mala-lab/WinCLIP"
+    notes: "training-free VLM baseline; deterministic, so a single seed is enough"
+
+  patchcore:
+    family: embedding_baseline
+    supports_zero_shot: false
+    shots: [1, 2, 4, 8]
+    seeds: [42, 0, 1]
+    repo: "https://github.com/amazon-science/patchcore-inspection"
+    notes: "few-shot embedding baseline (greedy coreset memory bank)"
+
+  # april_gan removed from the matrix (official implementation not publicly
+  # released; documented as a limitation in docs/protocol.md). Re-add here and
+  # regenerate with scripts/gen_matrix.py if a defensible reproduction is wired.

@@ -1,0 +1,20 @@
+# Evaluation protocol for Paper 3. Every method is scored by scripts/evaluate.py
+# on the SAME test entries from splits/<dataset>.json (frozen manifest).
+
+metrics:
+  image: [image_auroc]
+  pixel: [pixel_auroc, pixel_ap, pixel_auprom]
+
+# AUPRO integrates PRO over FPR in [0, max_fpr]; thresholds are swept on the test
+# set only (no per-image tuning) -- same convention as Bergmann et al. (MVTec AD).
+auprom:
+  max_fpr: 0.3
+  num_thresholds: 50
+
+# Aggregation: per-category metric -> mean over categories (a run's value) ->
+# mean +- sd over seeds. Paired tests compare same-seed runs vs `ours` at the
+# same (dataset, shot).
+aggregation:
+  reference: ours
+  alpha: 0.05
+  holm: true

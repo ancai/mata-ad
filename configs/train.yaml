@@ -1,0 +1,82 @@
+# Adaptation protocol for few-shot settings (applies to every method that needs fit).
+# Zero-shot runs (shot=0) ignore the optimization block.
+
+image_size: 448          # model input size for dense features (keep 448 = 28 x 16 px patches for CLIP ViT-B/16)
+eval_size: 256           # anomaly maps are stored at 256 x 256 for metrics (masks resized nearest)
+
+device: auto             # auto -> cuda:0 if available, else mps, else cpu (override: --device or PAPER3_DEVICE)
+
+optim:
+  epochs: 20
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 4
+
+# Ours (MATA) defaults -- see src/methods/ours.py
+ours:
+  clip_model: ViT-B-16
+  clip_pretrained: laion2b_s34b_b88k
+  dino_hub: dinov2_vits14
+  # Text side: same compositional prompt ensemble as the WinCLIP baseline
+  # (7 normal / 4 anomaly state words x 22 templates, see winclip.py) so the
+  # comparison isolates the method rather than prompt engineering.
+  # `prompt_ensemble: legacy` falls back to prompt_templates_positive/negative.
+  prompt_ensemble: cpe
+  # memory bank / fusion (zero-shot uses only the text-aligned branch)
+  bank_max_patches: 20000
+  # fusion weights from the MVTec 15-class sweep (scripts/_tune_ours.py):
+  # min-max maps, CLIP dense-map weight 0.15, DINOv2 cosine-all map 0.85;
+  # the reported image score is fixed_sigmoid (raw fused map + CLIP global,
+  # alpha 0.50); the legacy batch-minmax score is max of the fused map (0.60)
+  # + CLIP global score (0.40).
+  fuse_global_weight: 0.15
+  image_global_weight: 0.40  # used by image_score_mode: batch_minmax only
+  image_score: max
+  local_topk_frac: 0.02    # used only when image_score=topk
+  # Image score mode:
+  #   batch_minmax : original transductive score
+  #                  alpha*minmax(g) + (1-alpha)*minmax(max fused map)
+  #                  (kept for the archived tuning / sensitivity sweeps)
+  #   fixed_sigmoid: reported, non-transductive score
+  #                  alpha*sigmoid((g-c_g)/s_g)
+  #                    + (1-alpha)*sigmoid((max raw fused map - c_l)/s_l)
+  #                  Constants fitted once on the calibration setting
+  #                  (MVTec AD, k=1, seed 42; scripts/_norm_raw_img.py) and
+  #                  reused unchanged for every shot, seed and dataset.
+  image_score_mode: fixed_sigmoid
+  image_fixed_sigmoid:
+    g_center: -0.003254
+    g_scale: 0.012410
+    local_center: 0.454118
+    local_scale: 0.115382
+    alpha: 0.50
+  # window softmax scale for the dense multi-scale text-aligned branch
+  # (same temperature role/justification as winclip.dense_prompt_scale)
+  dense_window_scale: 3.0
+
+# PatchCore baseline (few-shot, DINOv2 patch features; documented deviation:
+# same DINOv2 ViT-S/14 backbone as ours' structure branch, no WRN-101).
+patchcore:
+  image_size: 448          # multiple of 14 -> 32 x 32 patch grid
+  dino_hub: dinov2_vits14
+  coreset_ratio: 0.1       # greedy coreset fraction of gathered normal patches
+  max_patches: 20000       # cap before coreset (random, seeded)
+  num_neighbors: 1         # kNN memberships per test patch
+  image_score: max         # max | topk
+  image_topk_frac: 0.01    # used only when image_score=topk
+
+# WinCLIP zero-shot baseline (src/methods/winclip.py). Prompt ensembles and
+# tiling follow mala-lab/WinCLIP main.py; weights are the LAION-400M e31
+# ViT-B-16-plus-240 checkpoint (equivalent to the reproduction's checkpoint).
+# Dense maps follow the paper's zero-shot segmentation branch (Sec. 4.2 AS):
+# masked 2x2/3x3-patch windows + image scale, harmonic mean over covering
+# windows. The paper does not state the softmax temperature tau; the
+# classification scale 100 saturates the window probabilities, so the window
+# softmax uses dense_prompt_scale (tau = 1/3; MVTec 15-class pixel AUROC is flat
+# at 0.806-0.809 for scales in [1, 10] vs 0.701 at 100).
+winclip:
+  clip_model: ViT-B-16-plus-240
+  clip_pretrained: laion400m_e31
+  prompt_scale: 100.0
+  dense_prompt_scale: 3.0
+  tile_stride_ratio: 0.8
