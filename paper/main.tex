@@ -83,14 +83,14 @@ training~\cite{li2021cutpaste,zavrtanik2021draem,chen2024glass} or learns
 unified multi-class models~\cite{you2022uniad}. Modern embedding-memory
 methods such as SPADE~\cite{cohen2020spade}, PaDiM~\cite{defard2021padim} and
 PatchCore~\cite{roth2022patchcore} achieve strong pixel-level localization by
-comparing test patch features against a memory bank of normal patches, and this
+comparing test patch features against a memory bank of normal patches. This
 paradigm has been extended with feature-space discriminators~\cite{liu2023simplenet},
 category-agnostic registration~\cite{huang2022regad} and training-free DINOv2
 patch memories~\cite{damm2025anomalydino}. A different and more recent line
 uses vision-language models such as CLIP~\cite{radford2021clip} to align images
 with textual descriptions of normal and anomalous states, enabling zero-shot
 anomaly detection (e.g., WinCLIP~\cite{jeong2023winclip},
-APRIL-GAN~\cite{chen2023aprilgan}, and
+APRIL-GAN~\cite{chen2023aprilgan} and
 AnomalyCLIP~\cite{zhou2024anomalyclip}) and prompt-learning or
 foundation-model variants~\cite{li2024promptad,cao2024adaclip,li2024musc},
 while lightweight distillation variants such as
@@ -105,10 +105,10 @@ has no notion of what a defect is and must build a category-specific bank from
 normal images. Combining the two sounds simple, yet it is surprisingly easy to
 get wrong: fusion weights, map normalization, image-level scoring and memory
 size are often fixed by intuition, and evaluation protocols differ in splits,
-shot selection and seed handling, making reported gains hard to attribute or
-reproduce. This paper is an attempt to study that combination carefully in the
-few-shot regime, where the memory branch is available, and to keep the
-zero-shot mode as a diagnostic baseline.
+shot selection and seed handling, making reported gains difficult to attribute
+or reproduce. This paper studies that combination in the few-shot regime, where
+the memory branch is available, and uses the zero-shot mode as a diagnostic
+baseline.
 
 We present MATA, a compact and training-free framework that combines a
 multi-scale text-aligned CLIP branch with a DINOv2 patch memory branch
@@ -121,7 +121,7 @@ text-aligned anomaly maps and DINOv2 memory maps, plus an explicit image-level
 score fusion between the local fused score and the global semantic score, in
 which each score is mapped by a fixed logistic calibration. The fused system
 requires no gradient training and adds only a small number of interpretable
-hyper-parameters (two fusion weights, one map-normalization choice and two
+hyperparameters (two fusion weights, one map-normalization choice and two
 calibration pairs), and image-level scoring uses no test-batch statistics.
 \item A controlled evaluation on MVTec AD and VisA with frozen splits,
 deterministic few-shot selection, three seeds and paired statistical tests
@@ -156,13 +156,13 @@ statistics: SPADE~\cite{cohen2020spade} matches test patches to normal patch
 features with deep pyramid correspondences, PaDiM~\cite{defard2021padim} models
 normal patch features with multivariate Gaussian distributions, and
 PatchCore~\cite{roth2022patchcore} stores a greedy coreset of normal patch
-embeddings and scores test patches by nearest-neighbour distance.
+embeddings and scores test patches by nearest-neighbor distance.
 SimpleNet~\cite{liu2023simplenet} adapts pretrained features with a shallow
 feature adapter and trains a discriminator on synthetic feature-space
 anomalies, RegAD~\cite{huang2022regad} trains a category-agnostic registration
 model for few-shot anomaly detection, and AnomalyDINO~\cite{damm2025anomalydino}
 shows that a training-free DINOv2 patch memory is already a strong one-/few-shot
-baseline. PatchCore is the strongest few-shot baseline in our experiments and
+baseline. PatchCore is the strongest few-shot baseline in our experiments, and
 we keep its backbone and input resolution aligned with the memory branch of
 MATA to isolate the effect of adding the text branch and fusion; AnomalyDINO is
 closest in spirit to that memory branch, and MATA differs by coupling it to a
@@ -290,7 +290,7 @@ Appendix~\ref{app:norm}. For $k=0$ only the CLIP branch is used
 ($S=g$, $M=\tilde C$).
 
 \subsection{Hyperparameter Selection Protocol}
-The fusion hyper-parameters and the score calibration were selected in two
+The fusion hyperparameters and the score calibration were selected in two
 offline sweeps on MVTec AD ($k=1$, seed 42), each using the same protocol:
 a setting is chosen on this single configuration and then frozen for all
 other shots and seeds, and for VisA without re-tuning. The first sweep fixes
@@ -452,18 +452,18 @@ detector.
 
 \subsection{Ablation and Sensitivity}
 Table~\ref{tab:ablation} isolates the two branches, the fusion
-hyper-parameters and the image score on MVTec AD ($k=1$, seed 42, macro over
+hyperparameters and the image score on MVTec AD ($k=1$, seed 42, macro over
 15 categories). With batch min--max fusion at $w=0.15$, pixel AUROC improves
 from 0.9545 (structure only) and 0.7170 (CLIP dense only) to 0.9573, showing
 that the memory branch dominates localization and the text branch acts as a
 corrective signal. For the image score, pure local max on the batch-fused map
 gives 0.9492, while mixing the CLIP global score with $\alpha=0.30$--$0.40$
-gives 0.9581--0.9582; averaging the top 2\% of pixels (\texttt{topk2})
+yields 0.9581--0.9582; averaging the top 2\% of pixels (\texttt{topk2})
 instead of max is slightly worse (best 0.9554). These image numbers come
 from the batch-normalized linear mix
 $S=\alpha\,\mathrm{mm}(g)+(1-\alpha)\,\mathrm{mm}(\max_u M_u)$ with
 $\alpha=0.40$. Replacing it with the non-transductive raw-map calibration of
-Eq.~\eqref{eq:score-fusion}, used in all main results, gives 0.9560 at the
+Eq.~\eqref{eq:score-fusion}, used in all main results, yields 0.9560 at the
 same calibration setting; averaged over seeds the difference to the
 batch-normalized score is $-0.0002$ on MVTec AD and $-0.0026$ on VisA
 (Appendix~\ref{app:norm}). Batch min--max and batch z-score normalization
@@ -474,7 +474,7 @@ sharply once $w\ge0.3$, confirming that the text branch is best used with a
 small calibrated weight rather than equal blending. These single-seed sweep
 values are reported as sensitivity analysis rather than as main results.
 
-\subsection{Per-Category Behaviour}
+\subsection{Per-Category Behavior}
 Appendix~\ref{app:percat} reports per-category image and pixel AUROC for
 MATA and PatchCore at $k=1$ and $k=8$. At $k=1$, MATA wins on 14/15 MVTec
 categories for image AUROC and 14/15 for pixel AUROC (15/15 for AUPRO), and on
@@ -490,7 +490,7 @@ and 7/12) because PatchCore catches up as the bank grows; the remaining
 image-level gaps are concentrated on fine structures such as \emph{cable} and
 \emph{transistor} and on the VisA PCB categories (\emph{pcb1}--\emph{pcb3}),
 where the coarse CLIP global score may dilute an already strong local score. This per-category
-evidence also explains why our global averages still favour MATA: the gains
+evidence also explains why our global averages still favor MATA: the gains
 concentrate on categories where structural cues are weak or defects are small.
 
 \subsection{Defect Size and Category Type}
@@ -507,7 +507,7 @@ $k=8$ the pixel gaps shrink to about a third or less for the size buckets and
 object categories (e.g., MVTec AD small $+0.0053$), and object categories keep
 their larger pixel margin over texture categories ($+0.0064$ vs.\ $+0.0027$). This is consistent with the role of the
 text branch: semantic alignment helps most at the image level for small or
-object-level defects where local DINOv2 contrast alone is weaker, while
+object-level defects where local DINOv2 contrast alone is weaker, whereas
 texture categories are already nearly saturated by the memory branch alone
 (both methods reach $\ge0.96$ pixel AUROC on texture categories).
 Appendix~\ref{app:defect} gives the complete table.
@@ -521,8 +521,8 @@ takes 280--330\,s for MATA at $k=1$--$8$ (162--191\,ms per test image),
 139--163\,s for PatchCore (80--94\,ms/img), and 143\,s for WinCLIP at $k=0$;
 on VisA, MATA takes 276--286\,s (128--132\,ms/img), PatchCore 127--187\,s and
 WinCLIP 313\,s. MATA is thus slower than PatchCore and heavier in parameters,
-which we report as a trade-off for its zero-shot mode and higher accuracy;
-for latency-critical fixed-category deployment, a memory-only model remains
+which we report as a trade-off for its zero-shot mode and higher accuracy. For
+latency-critical fixed-category deployment, a memory-only model remains
 the more economical choice. The measured table is in
 Appendix~\ref{app:efficiency}.
 
@@ -578,13 +578,13 @@ VisA & large $>5\%$ (43) & 0.9674 & 0.9461 \\
 \subsection{Discussion}
 Taken together, the results suggest a clear practical picture. With 1--8
 normal images per category, combining a strong structural memory (DINOv2
-nearest-neighbour patches) with a semantic prior (CLIP text-aligned maps and
+nearest-neighbor patches) with a semantic prior (CLIP text-aligned maps and
 global score) yields consistent gains over the structural memory alone, and
 the gain is not specific to the tuning dataset because the same settings
 transfer to VisA. The optimal weights are asymmetric ($w=0.15$ for the map,
 $\alpha_f=0.50$ for the global score under the fixed calibration, versus
 $\alpha=0.40$ for the batch-normalized alternative): the memory branch carries most of the
-spatial signal, while the text branch is most useful at the image level where
+spatial signal, whereas the text branch is most useful at the image level where
 its global summary is less affected by spatial noise. Image-level gains are
 especially large for small defects, and the pixel-level margin is consistently
 larger on object than on texture categories, where semantic cues can
@@ -609,7 +609,7 @@ orthogonal to our per-image, training-free setting and are therefore not
 directly comparable.
 
 \subsection{Limitations and Threats to Validity}
-Several limitations should be kept in mind. First, the fusion hyper-parameters
+Several limitations should be kept in mind. First, the fusion hyperparameters
 were selected on an offline sweep using MVTec AD test labels at a single
 configuration ($k=1$, seed 42); although the same settings transfer to other
 seeds and to VisA without re-tuning, this selection protocol should be
@@ -626,7 +626,7 @@ matches the batch-normalized image AUROC on average to within 0.0002 (MVTec
 AD) and 0.0026 (VisA) while still exceeding PatchCore at every shot. Second, the
 zero-shot mode of
 MATA is weaker than WinCLIP because of its lighter text backbone. Third, the
-method is training-free and uses a nearest-neighbour memory bank; no learned
+method is training-free and uses a nearest-neighbor memory bank; no learned
 prompt or adapter is trained, which limits peak accuracy at larger $k$ compared
 with learned adaptation approaches such as PromptAD~\cite{li2024promptad} and
 AdaCLIP~\cite{cao2024adaclip}. Fourth, our quantitative comparison is
@@ -657,7 +657,7 @@ small corrective signal (weight 0.15) and that the largest gains appear on
 small and object-level defects, while zero-shot performance remains below a
 larger WinCLIP backbone. Future work includes learnable few-shot adapters in
 the spirit of prompt learning~\cite{li2024promptad,cao2024adaclip}, a
-validation-based hyper-parameter selection protocol, harder benchmarks such as
+validation-based hyperparameter selection protocol, harder benchmarks such as
 MVTec AD 2~\cite{heckler2026mvtecad2} and Real-IAD~\cite{wang2024realiad}, and
 more efficient realizations of the text-aligned dense branch for
 latency-critical inspection.
