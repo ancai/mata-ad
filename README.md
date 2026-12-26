@@ -114,6 +114,7 @@ splits/                frozen dataset manifests (committed)
 results/tables/        summary, paired tests, ablation, audit, defect, efficiency
 results/figures/       result figures (PDF, included by the paper)
 paper/                 IEEE Access manuscript, references, generated tables
+  graphical_abstract/  660x295 graphical abstract (JPG/PNG) + caption
 ```
 
 Generated run artifacts (`results/runs/`, `results/metrics/`) are not
