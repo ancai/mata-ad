@@ -1,5 +1,6 @@
 % Paper 3 -- IEEE Access manuscript (double-column journal version).
-% Built with the official IEEE Access LaTeX template (ieeeaccess.cls, 2026-05-13).
+% Built with the official IEEE Access LaTeX template bundled in
+% paper/access_template/ (ieeeaccess.cls).
 %
 % Build: ./build.sh  (sets TEXINPUTS/TEXFONTS for paper/access_template/ and
 % removes .aux/.log/.bbl intermediates; equivalent to pdflatex + bibtex runs)
@@ -48,10 +49,11 @@ study how these branches should be fused and calibrate the fusion on an offline
 sweep, finding that a small dense-map weight is optimal and that the image
 score benefits from explicitly mixing the fused local score with the global
 semantic score. The image score uses a fixed logistic calibration on raw maps
-and therefore needs no test-batch statistics; the batch min-max normalization
+and needs no test-batch statistics; the batch min-max normalization
 still used for the localization maps is audited separately. On two industrial benchmarks, with
 frozen splits, three seeds and paired tests against a PatchCore baseline using
-the same self-supervised backbone, MATA improves image AUROC and pixel-level
+the same self-supervised backbone, MATA improves the image area under the
+receiver operating characteristic curve (AUROC) and pixel-level
 localization at every few-shot setting (one to eight normal images), for
 example pixel AUROC 0.9566 vs.\ 0.9383 at one shot on MVTec AD and 0.9558 vs.\
 0.9164 on VisA, with Holm-corrected significance. Its zero-shot mode is weaker
@@ -202,7 +204,8 @@ benchmarks add logical anomalies (MVTec LOCO AD~\cite{bergmann2022logical}),
 an order-of-magnitude larger multi-view collection (Real-IAD~\cite{wang2024realiad})
 and harder scenarios such as transparent objects, tiny defects and lighting
 changes (MVTec AD 2~\cite{heckler2026mvtecad2}), on which state-of-the-art
-methods remain below 60\% average AUPRO. We use MVTec AD and VisA because they
+methods remain below 60\% average AUPRO (area under the per-region overlap
+curve). We use MVTec AD and VisA because they
 are the benchmark pair on which the zero-/few-shot protocol and the WinCLIP
 zero-shot baseline are established; the newer benchmarks motivate future work.
 Reported anomaly-detection results often differ in split files, shot selection
@@ -212,7 +215,8 @@ correction~\cite{holm1979simple}, following standard statistical practice for
 classifier comparison~\cite{demsar2006statistical}.
 
 \subsection{Self-Supervised Backbones}
-We use two frozen visual backbones: CLIP ViT-B/16~\cite{radford2021clip} for
+We use two frozen Vision Transformer (ViT) backbones: CLIP
+ViT-B/16~\cite{radford2021clip} for
 text alignment and DINOv2 ViT-S/14~\cite{oquab2024dinov2} for patch-level
 structure. Both are used off the shelf; no backbone is fine-tuned.
 
@@ -373,9 +377,10 @@ evaluation to them is left for future work.
 For image-level detection we use the area under the receiver operating
 characteristic curve (image AUROC) between normal and anomalous test images.
 For localization we report pixel AUROC over all test pixels, pixel average
-precision (AP) over the precision--recall curve of pixels, and AUPRO, the
-integral of the per-region overlap (PRO) curve~\cite{bergmann2021mvtec} over
-false-positive rates in $[0,0.3]$ normalized by $0.3$. PRO assigns each
+precision (AP) over the precision--recall curve of pixels, and AUPRO, computed
+from the per-region overlap (PRO) curve~\cite{bergmann2021mvtec} as its
+integral over false-positive rates in $[0,0.3]$ normalized by $0.3$. PRO
+assigns each
 connected ground-truth defect region the largest overlap with any single
 predicted region, which penalizes fragmenting one defect into several blobs. Unless stated otherwise, a value
 for one seed is the macro average over the categories of a dataset, and a
@@ -422,8 +427,8 @@ AD, with most of the gain already available at $k=1$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.48\linewidth]{../results/figures/image_auroc_mvtec-ad.pdf}\hfill
-\includegraphics[width=0.48\linewidth]{../results/figures/image_auroc_visa.pdf}
+\includegraphics[width=0.48\linewidth]{figures/image_auroc_mvtec-ad.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{figures/image_auroc_visa.pdf}
 \caption{Image AUROC versus number of normal shots $k$ on MVTec AD (left) and
 VisA (right).}
 \label{fig:auroc}
@@ -431,8 +436,8 @@ VisA (right).}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.48\linewidth]{../results/figures/pixel_auroc_mvtec-ad.pdf}\hfill
-\includegraphics[width=0.48\linewidth]{../results/figures/pixel_auroc_visa.pdf}
+\includegraphics[width=0.48\linewidth]{figures/pixel_auroc_mvtec-ad.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{figures/pixel_auroc_visa.pdf}
 \caption{Pixel AUROC versus number of normal shots $k$ on MVTec AD (left) and
 VisA (right).}
 \label{fig:visa}
@@ -529,8 +534,7 @@ Appendix~\ref{app:efficiency}.
 \begin{table}[t]
 \centering
 \caption{Ablation and Sensitivity on MVTec AD ($k{=}1$, Seed 42, Macro Over 15
-Categories). Generated from \texttt{results/tables/ablation\_ours.md} and
-\texttt{results/tables/norm\_raw\_img.md}.}
+Categories).}
 \label{tab:ablation}
 \resizebox{\columnwidth}{!}{%
 \setlength{\tabcolsep}{3pt}
@@ -553,8 +557,7 @@ Fused, raw map + fixed sigmoid ($\alpha_f=0.50$) & -- & 0.9560 \\
 \begin{table}[t]
 \centering
 \caption{Pixel AUROC on Defect-Size Buckets and MVTec Category Types
-($k{=}1$; all shots in Appendix~\ref{app:defect}). Generated from
-\texttt{results/tables/defect\_breakdown.md}.}
+($k{=}1$; all shots in Appendix~\ref{app:defect}).}
 \label{tab:breakdown}
 \resizebox{\columnwidth}{!}{%
 \setlength{\tabcolsep}{3pt}
@@ -758,8 +761,8 @@ map: normalizing only the CLIP map per image and keeping batch normalization
 for the DINOv2 map stays close to the full batch scheme (seed 42, $k=1$: 0.9584 vs.\
 0.9573 on MVTec AD; 0.9522 vs.\ 0.9584 on VisA), while per-image
 normalization of the DINOv2 map alone reproduces most of the loss (0.9476,
-0.9371). Single-branch and mixed-normalization numbers are in
-\texttt{results/tables/norm\_audit.md}.
+0.9371). Single-branch and mixed-normalization comparisons are part of the
+released results.
 
 Table~\ref{tab:app-norm-image} shows that image-level scoring needs no
 test-batch statistics. Scoring the raw fused map with the fixed sigmoid of
@@ -776,8 +779,7 @@ per-image-normalized maps is much worse (0.891--0.896 on MVTec AD for
 $k=1$--$8$, versus 0.947--0.970 for the raw-map score), because per-image
 rescaling removes the absolute magnitude that separates normal from anomalous
 local peaks. The raw distance scale avoids both this loss and the test-batch
-statistic; the full candidate sweep is in
-\texttt{results/tables/norm\_raw\_img.md}.
+statistic; the full candidate sweep is part of the released results.
 
 \section{Full Ablation and Sensitivity Sweeps}
 \label{app:sensitivity}
